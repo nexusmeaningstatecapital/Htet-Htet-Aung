@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ကျောင်းသား အစားအသောက် QR Code</title>
+  <style>
+    :root {
+      --bg-base: #090e1c;
+      --bg-card: #111930;
+      --bg-elevated: #182342;
+      --bg-input: #080d1a;
+      --border: #253459;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --sky: #0284c7;
+      --sky-hover: #0369a1;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --amber: #d97706;
+      --amber-hover: #b45309;
+      --rose: #e11d48;
+      --rose-hover: #be123c;
+      --pdf-red: #be123c;
+      --pdf-red-hover: #9f1239;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 54px;
+    }
+
+    /* Header & 3 Top Tabs */
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(79, 70, 229, 0.22);
+      border: 1px solid rgba(129, 140, 248, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #060913;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #1b2642;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 10px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      min-height: 44px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.45);
+    }
+
+    .tab-btn.active[data-tab="scan"] {
+      background: var(--sky);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+    }
+
+    .tab-btn.active[data-tab="list"] {
+      background: var(--emerald);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.45);
+    }
+
+    .count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 0.74rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Status Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner.info {
+      background: rgba(30, 58, 138, 0.55);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #dbeafe;
+    }
+
+    .banner.success {
+      background: rgba(6, 78, 59, 0.65);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #d1fae5;
+    }
+
+    .banner.error {
+      background: rgba(136, 19, 55, 0.65);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+    }
+
+    .banner-close {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      opacity: 0.9;
+    }
+
+    /* Views & Cards */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e2b4a;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+      min-height: 44px;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: #818cf8;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-sky {
+      background: var(--sky);
+      color: #ffffff;
+    }
+
+    .btn-sky:hover:not(:disabled) {
+      background: var(--sky-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-hover);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: var(--amber-hover);
+    }
+
+    .btn-rose {
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .btn-rose:hover:not(:disabled) {
+      background: rgba(225, 29, 72, 0.36);
+    }
+
+    .btn-pdf {
+      background: var(--pdf-red);
+      color: #ffffff;
+    }
+
+    .btn-pdf:hover:not(:disabled) {
+      background: var(--pdf-red-hover);
+    }
+
+    .btn-secondary {
+      background: #1b2642;
+      border: 1px solid #32446e;
+      color: #e2e8f0;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #25355c;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* QR Card Preview: Name cleanly on TOP above QR Code ONLY */
+    .qr-preview-box {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #1e2b4a;
+      text-align: center;
+    }
+
+    .qr-preview-box.show {
+      display: block;
+    }
+
+    .qr-card-frame {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #090d16;
+      border: 2.5px solid #111827;
+      padding: 16px 18px 18px;
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
+      max-width: 100%;
+    }
+
+    .qr-card-name-top {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #090d16;
+      text-align: center;
+      margin-bottom: 10px;
+      word-break: break-word;
+      max-width: 240px;
+    }
+
+    #qrCanvas {
+      display: none;
+    }
+
+    #qrImg {
+      width: 224px;
+      height: 224px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Word Sheet Boxed Grid Section */
+    .word-sheet-controls {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    .sheet-items-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sheet-box-card {
+      background: #ffffff;
+      color: #090d16;
+      border: 2px solid #111827;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sheet-box-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .sheet-box-name {
+      flex: 1;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #090d16;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .sheet-box-qr {
+      width: 100%;
+      max-width: 132px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .sheet-remove-btn {
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fda4af;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Scanner */
+    .status-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1b2642;
+      color: #cbd5e1;
+      border: 1px solid #32446e;
+      white-space: nowrap;
+    }
+
+    .status-badge.online {
+      background: rgba(6, 78, 59, 0.65);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .viewport-box {
+      position: relative;
+      width: 100%;
+      min-height: 175px;
+      background: #060913;
+      border: 1px solid #1e2b4a;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    #cameraVideo {
+      width: 100%;
+      max-height: 310px;
+      object-fit: cover;
+      display: none;
+    }
+
+    #cameraVideo.active {
+      display: block;
+    }
+
+    .scan-reticle {
+      display: none;
+      position: absolute;
+      width: 176px;
+      height: 176px;
+      border: 2.5px solid #38bdf8;
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.45);
+      pointer-events: none;
+    }
+
+    .scan-reticle.active {
+      display: block;
+    }
+
+    .scan-laser {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 2px;
+      background: #38bdf8;
+      animation: laserSweep 2s ease-in-out infinite;
+    }
+
+    @keyframes laserSweep {
+      0%, 100% { top: 10%; opacity: 0.45; }
+      50% { top: 88%; opacity: 1; }
+    }
+
+    .file-upload-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px dashed #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      min-height: 50px;
+    }
+
+    .file-upload-tag {
+      background: rgba(79, 70, 229, 0.25);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #c7d2fe;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* Compact inline summary bar after scan */
+    .inline-last-scan {
+      display: none;
+      margin-top: 12px;
+      background: #090f20;
+      border: 1px solid #26365c;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .inline-last-scan.show {
+      display: block;
+    }
+
+    /* =========================================================================
+       LARGE HIGH-VISIBILITY RESULT SCREEN / OVERLAY ("ကြီးကြီး ပေါ်လာမယ့် Screen")
+       ========================================================================= */
+    .big-result-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 17, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .big-result-backdrop.show {
+      display: flex;
+    }
+
+    .big-result-screen {
+      width: 100%;
+      max-width: 560px;
+      background: #101933;
+      border: 2px solid #33497a;
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.78);
+      animation: bigScreenPop 0.18s ease-out;
+    }
+
+    @keyframes bigScreenPop {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .big-screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .big-screen-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.02em;
+    }
+
+    .big-close-x {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid #334673;
+      background: #182547;
+      color: #f8fafc;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .big-status-banner {
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+      border: 2px solid transparent;
+    }
+
+    .big-status-banner.ready {
+      background: rgba(5, 150, 105, 0.22);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+
+    .big-status-banner.taken {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: #f43f5e;
+      color: #fecdd3;
+    }
+
+    .big-status-main {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .big-status-sub {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 4px;
+      opacity: 0.92;
+    }
+
+    .big-fields-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .big-field-box {
+      background: #080d1c;
+      border: 1px solid #24355e;
+      border-radius: 16px;
+      padding: 13px 16px;
+    }
+
+    .big-field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 3px;
+    }
+
+    .big-field-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .big-field-value.food-highlight {
+      color: #fbbf24;
+      font-size: 1.48rem;
+    }
+
+    .big-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .big-btn {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .big-btn:active {
+      transform: scale(0.985);
+    }
+
+    .big-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Taken List & Export */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .word-sheet-controls {
+        grid-template-columns: 1fr;
+      }
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+      .big-field-value {
+        font-size: 1.24rem;
+      }
+      .big-field-value.food-highlight {
+        font-size: 1.32rem;
+      }
+      .big-status-main {
+        font-size: 1.45rem;
+      }
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-row .form-input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .toolbar-row .btn-rose {
+      width: auto;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #1e2b4a;
+      border-radius: 14px;
+      background: #080d1c;
+    }
+
+    table.records-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.84rem;
+    }
+
+    table.records-table th {
+      background: #14203b;
+      color: #cbd5e1;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #253459;
+      white-space: nowrap;
+    }
+
+    table.records-table td {
+      padding: 10px;
+      border-bottom: 1px solid #17233c;
+      color: #f1f5f9;
+      vertical-align: middle;
+    }
+
+    table.records-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .food-tag {
+      display: inline-block;
+      background: rgba(217, 119, 6, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .del-row-btn {
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: #64748b;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 110;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      margin: 0 0 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header & 3 Tabs -->
+    <header class="header-card">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+        </div>
+        <h1 class="brand-title">ကျောင်းသား အစားအသောက် QR Code</h1>
+      </div>
+
+      <nav class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="gen" onclick="switchTab('gen')">
+          QR ထုတ်ရန်
+        </button>
+        <button type="button" class="tab-btn" data-tab="scan" onclick="switchTab('scan')">
+          QR ဖတ်ရန်
+        </button>
+        <button type="button" class="tab-btn" data-tab="list" onclick="switchTab('list')">
+          ယူပြီးစာရင်း <span id="takenCountPill" class="count-pill">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="banner" role="status">
+      <span id="statusText"></span>
+      <button type="button" class="banner-close" onclick="hideBanner()" aria-label="ပိတ်ရန်">✕</button>
+    </div>
+
+    <!-- TAB 1: QR ထုတ်ရန် -->
+    <section id="view-gen" class="view-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">QR ထုတ်ရန်</h2>
+        </div>
+
+        <form id="qrForm" onsubmit="handleGenerateSubmit(event)">
+          <div class="form-group">
+            <label class="form-label" for="inpName">နာမည်</label>
+            <input id="inpName" class="form-input" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inpFood">အစားအသောက်</label>
+            <input id="inpFood" class="form-input" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inpClass">အတန်း</label>
+            <input id="inpClass" class="form-input" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inpTeacher">အတန်းပိုင်ဆရာမ</label>
+            <input id="inpTeacher" class="form-input" type="text" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            QR ထုတ်မည်
+          </button>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" onclick="exportCurrentQrPng()">
+              Gallery သို့ သိမ်းမည်
+            </button>
+            <button type="button" class="btn btn-amber" onclick="addCurrentOrFormToWordSheet()">
+              Word Sheet ထည့်မည်
+            </button>
+          </div>
+
+          <div class="btn-row" style="grid-template-columns: 1fr;">
+            <button type="button" class="btn btn-secondary" onclick="resetGenForm()">
+              ရှင်းလင်းမည်
+            </button>
+          </div>
+        </form>
+
+        <!-- QR Preview Card: ONLY Student Name cleanly on TOP above QR Code -->
+        <div id="qrPreviewBox" class="qr-preview-box">
+          <div class="qr-card-frame">
+            <div id="qrCardNameTop" class="qr-card-name-top"></div>
+            <canvas id="qrCanvas" width="460" height="460"></canvas>
+            <img id="qrImg" alt="QR Code" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-emerald" onclick="exportCurrentQrPng()">
+              Gallery သို့ သိမ်းမည်
+            </button>
+            <button type="button" class="btn btn-amber" onclick="addCurrentOrFormToWordSheet()">
+              Word Sheet ထည့်မည်
+            </button>
+          </div>
+
+          <div class="btn-row" style="grid-template-columns: 1fr;">
+            <button type="button" class="btn btn-sky" onclick="inspectGeneratedQr()">
+              QR ဖတ်စစ်မည်
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word Sheet Bordered Grid Builder -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Word Sheet အကွက်စာရင်း</h2>
+          <span id="sheetCountBadge" class="status-badge">0 ကွက်</span>
+        </div>
+
+        <div class="word-sheet-controls">
+          <div>
+            <label class="form-label" for="sheetColsSelect">တစ်တန်းကွက်</label>
+            <select id="sheetColsSelect" class="form-select" onchange="renderWordSheetPreview()">
+              <option value="3" selected>၃ ကော်လံ</option>
+              <option value="2">၂ ကော်လံ</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-amber" onclick="addCurrentOrFormToWordSheet()">
+            လက်ရှိ QR ထည့်မည်
+          </button>
+        </div>
+
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" class="btn btn-primary" onclick="exportWordSheetDoc()">
+            Word Sheet ထုတ်မည် (.doc)
+          </button>
+          <button type="button" class="btn btn-pdf" onclick="exportWordSheetPdf()">
+            Word Sheet PDF ထုတ်မည် (.pdf)
+          </button>
+        </div>
+
+        <div class="btn-row" style="grid-template-columns: 1fr;">
+          <button type="button" class="btn btn-secondary" onclick="clearWordSheetItems()">
+            Sheet ရှင်းမည်
+          </button>
+        </div>
+
+        <div id="sheetPreviewGrid" class="sheet-items-list"></div>
+        <div id="emptySheetMsg" class="empty-state">Word Sheet အကွက်စာရင်း ထဲတွင် QR မရှိသေးပါ</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QR ဖတ်ရန် -->
+    <section id="view-scan" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">QR ဖတ်ရန်</h2>
+          <span id="camBadge" class="status-badge">ကင်မရာ ပိတ်ထားသည်</span>
+        </div>
+
+        <div class="btn-row" style="margin-top: 0;">
+          <button type="button" id="btnCamStart" class="btn btn-sky" onclick="startCamera()">
+            ကင်မရာဖြင့် ဖတ်မည်
+          </button>
+          <button type="button" id="btnCamStop" class="btn btn-secondary" onclick="stopCamera()" disabled>
+            ကင်မရာ ပိတ်မည်
+          </button>
+        </div>
+
+        <div class="viewport-box">
+          <svg id="camPlaceholderIcon" width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="#334155" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <video id="cameraVideo" playsinline autoplay muted></video>
+          <div id="scanReticle" class="scan-reticle">
+            <div class="scan-laser"></div>
+          </div>
+        </div>
+
+        <canvas id="decodeCanvas" style="display: none;"></canvas>
+
+        <label class="file-upload-bar" for="qrImageInput">
+          <span style="font-size: 0.88rem; font-weight: 700; color: #e2e8f0;">Gallery ဓာတ်ပုံ</span>
+          <span class="file-upload-tag">ဓာတ်ပုံရွေးဖတ်မည်</span>
+        </label>
+        <input id="qrImageInput" type="file" accept="image/*" style="display: none;" onchange="handleImageFile(event)" />
+
+        <!-- Reopen Large Result Screen bar when closed -->
+        <div id="inlineLastScan" class="inline-last-scan">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div>
+              <div id="inlineScanName" style="font-size: 1.05rem; font-weight: 800; color: #ffffff;">-</div>
+              <div id="inlineScanMeta" style="font-size: 0.82rem; color: #94a3b8;">-</div>
+            </div>
+            <button type="button" class="btn btn-primary" style="width: auto; padding: 8px 14px; min-height: 40px; font-size: 0.84rem;" onclick="openBigResultScreen()">
+              Screen ကြီး ပြန်ဖွင့်မည်
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ယူပြီးစာရင်း -->
+    <section id="view-list" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">ယူပြီးစာရင်း</h2>
+          <span id="totalListBadge" class="status-badge online">0 ဦး</span>
+        </div>
+
+        <div class="export-grid">
+          <button type="button" class="btn btn-emerald" onclick="exportRecordsExcel()">
+            Excel ထုတ်မည် (.xls)
+          </button>
+          <button type="button" class="btn btn-sky" onclick="exportRecordsCsv()">
+            CSV ထုတ်မည် (.csv)
+          </button>
+        </div>
+
+        <div class="btn-row" style="grid-template-columns: 1fr; margin-top: 0; margin-bottom: 10px;">
+          <button type="button" class="btn btn-pdf" onclick="exportRecordsPdf()">
+            Excel စာရင်း PDF ထုတ်မည် (.pdf)
+          </button>
+        </div>
+
+        <div class="toolbar-row">
+          <input
+            id="searchInput"
+            class="form-input"
+            type="search"
+            aria-label="ရှာဖွေရန်"
+            oninput="renderTakenTable()"
+          />
+          <button type="button" class="btn btn-rose" onclick="openClearModal()">
+            စာရင်းရှင်းမည်
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>စဉ်</th>
+                <th>နာမည်</th>
+                <th>အစားအသောက်</th>
+                <th>အတန်း</th>
+                <th>အတန်းပိုင်ဆရာမ</th>
+                <th>ယူသည့်အချိန်</th>
+                <th>ဖျက်ရန်</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody"></tbody>
+          </table>
+          <div id="emptyListMsg" class="empty-state">ယူပြီးသား စာရင်း မရှိသေးပါ</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LARGE HIGH-VISIBILITY RESULT SCREEN ("ကြီးကြီး ပေါ်လာမယ့် Screen") -->
+  <div id="bigResultBackdrop" class="big-result-backdrop" role="dialog" aria-modal="true" aria-labelledby="bigScreenHeading">
+    <div class="big-result-screen">
+      <div class="big-screen-header">
+        <span id="bigScreenHeading" class="big-screen-tag">QR အချက်အလက်</span>
+        <button type="button" class="big-close-x" onclick="closeBigResultScreen(false)" aria-label="ပိတ်မည်">✕</button>
+      </div>
+
+      <div id="bigStatusBanner" class="big-status-banner ready">
+        <div id="bigStatusMain" class="big-status-main">မယူရသေး</div>
+        <div id="bigStatusSub" class="big-status-sub"></div>
+      </div>
+
+      <div class="big-fields-stack">
+        <div class="big-field-box">
+          <div class="big-field-label">နာမည်</div>
+          <div id="bigOutName" class="big-field-value">-</div>
+        </div>
+
+        <div class="big-field-box">
+          <div class="big-field-label">အစားအသောက်</div>
+          <div id="bigOutFood" class="big-field-value food-highlight">-</div>
+        </div>
+
+        <div class="big-field-box">
+          <div class="big-field-label">အတန်း</div>
+          <div id="bigOutClass" class="big-field-value">-</div>
+        </div>
+
+        <div class="big-field-box">
+          <div class="big-field-label">အတန်းပိုင်ဆရာမ</div>
+          <div id="bigOutTeacher" class="big-field-value">-</div>
+        </div>
+      </div>
+
+      <div class="big-actions-stack">
+        <button type="button" id="bigBtnRecord" class="big-btn btn-emerald" onclick="recordCurrentPickup()">
+          ယူပြီးသား မှတ်တမ်းတင်မည်
+        </button>
+        <button type="button" class="big-btn btn-secondary" onclick="closeBigResultScreen(true)">
+          ဆက်ဖတ်မည် / ပိတ်မည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <p class="modal-title">ယူပြီးသား စာရင်းအားလုံးကို ဖျက်မည်လား?</p>
+      <div class="btn-row" style="margin-top: 0;">
+        <button type="button" class="btn btn-rose" onclick="confirmClearAll()">ဖျက်မည်</button>
+        <button type="button" class="btn btn-secondary" onclick="closeClearModal()">မဖျက်ပါ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. PURE-JS UTF-8 REED-SOLOMON QR ENCODER (ISO/IEC 18004, V1..V25)
+     * =========================================================================
+     */
+    const PureQREncoder = (function () {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+
+      (function initGF() {
+        let v = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = v;
+          LOG[v] = i;
+          v <<= 1;
+          if (v & 0x100) v ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) {
+          EXP[i] = EXP[i - 255];
+        }
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[(LOG[a] + LOG[b]) % 255];
+      }
+
+      function polyGen(ecCount) {
+        let poly = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const alpha = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], alpha);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function calcECC(data, ecCount) {
+        const gen = polyGen(ecCount);
+        const ecc = new Array(ecCount).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const lead = data[i] ^ ecc[0];
+          ecc.shift();
+          ecc.push(0);
+          for (let j = 0; j < ecCount; j++) {
+            ecc[j] ^= gfMul(gen[j + 1], lead);
+          }
+        }
+        return ecc;
+      }
+
+      const EC_L = {
+        1:  [26, 7, 1, 19, 0, 0],
+        2:  [44, 10, 1, 34, 0, 0],
+        3:  [70, 15, 1, 55, 0, 0],
+        4:  [100, 20, 1, 80, 0, 0],
+        5:  [134, 26, 1, 108, 0, 0],
+        6:  [172, 18, 2, 68, 0, 0],
+        7:  [196, 20, 2, 78, 0, 0],
+        8:  [242, 24, 2, 97, 0, 0],
+        9:  [292, 30, 2, 116, 0, 0],
+        10: [346, 18, 2, 68, 2, 69],
+        11: [404, 20, 4, 81, 0, 0],
+        12: [466, 24, 2, 92, 2, 93],
+        13: [532, 26, 4, 107, 0, 0],
+        14: [581, 30, 3, 115, 1, 116],
+        15: [655, 22, 5, 87, 1, 88],
+        16: [733, 24, 5, 98, 1, 99],
+        17: [815, 28, 1, 107, 5, 108],
+        18: [901, 30, 5, 120, 1, 121],
+        19: [991, 28, 3, 113, 4, 114],
+        20: [1085, 28, 3, 107, 5, 108],
+        21: [1156, 28, 4, 116, 4, 117],
+        22: [1258, 28, 2, 111, 7, 112],
+        23: [1364, 30, 4, 121, 5, 122],
+        24: [1474, 24, 6, 117, 4, 118],
+        25: [1588, 26, 8, 106, 4, 107],
+      };
+
+      function alignPositions(ver) {
+        if (ver < 2) return [];
+        const size = ver * 4 + 17;
+        const first = 6;
+        const last = size - 7;
+        if (ver <= 6) return [first, last];
+        const count = Math.floor(ver / 7) + 2;
+        const step = Math.round((last - first) / (count - 1) / 2) * 2;
+        const pts = [first];
+        for (let i = 1; i < count - 1; i++) pts.push(first + i * step);
+        pts.push(last);
+        return pts;
+      }
+
+      function pickVersion(byteLen) {
+        for (let v = 1; v <= 25; v++) {
+          const [, , g1c, g1l, g2c, g2l] = EC_L[v];
+          const maxBytes = g1c * g1l + g2c * g2l;
+          const countBits = v <= 9 ? 8 : 16;
+          const reqBytes = Math.ceil((4 + countBits + byteLen * 8) / 8);
+          if (reqBytes <= maxBytes) return v;
+        }
+        return null;
+      }
+
+      function buildCodewords(utf8Bytes, ver) {
+        const [, ecLen, g1c, g1l, g2c, g2l] = EC_L[ver];
+        const totalData = g1c * g1l + g2c * g2l;
+        const bits = [];
+
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        }
+
+        pushBits(0b0100, 4);
+        pushBits(utf8Bytes.length, ver <= 9 ? 8 : 16);
+        for (let i = 0; i < utf8Bytes.length; i++) pushBits(utf8Bytes[i], 8);
+
+        const term = Math.min(4, totalData * 8 - bits.length);
+        for (let i = 0; i < term; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataCW.push(b);
+        }
+
+        let padToggle = true;
+        while (dataCW.length < totalData) {
+          dataCW.push(padToggle ? 0xec : 0x11);
+          padToggle = !padToggle;
+        }
+
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let cursor = 0;
+
+        for (let i = 0; i < g1c; i++) {
+          const blk = dataCW.slice(cursor, cursor + g1l);
+          cursor += g1l;
+          dataBlocks.push(blk);
+          ecBlocks.push(calcECC(blk, ecLen));
+        }
+
+        for (let i = 0; i < g2c; i++) {
+          const blk = dataCW.slice(cursor, cursor + g2l);
+          cursor += g2l;
+          dataBlocks.push(blk);
+          ecBlocks.push(calcECC(blk, ecLen));
+        }
+
+        const out = [];
+        const maxLen = Math.max(g1l, g2l);
+        for (let i = 0; i < maxLen; i++) {
+          for (let b = 0; b < dataBlocks.length; b++) {
+            if (i < dataBlocks[b].length) out.push(dataBlocks[b][i]);
+          }
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (let b = 0; b < ecBlocks.length; b++) {
+            out.push(ecBlocks[b][i]);
+          }
+        }
+        return out;
+      }
+
+      function initGrid(ver) {
+        const size = ver * 4 + 17;
+        const grid = Array.from({ length: size }, () => new Array(size).fill(0));
+        const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        function put(r, c, dark) {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = dark ? 1 : 0;
+            fixed[r][c] = true;
+          }
+        }
+
+        function finder(tr, lc) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const rr = tr + dr;
+              const cc = lc + dc;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const ring = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              put(rr, cc, ring || core);
+            }
+          }
+        }
+
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
+
+        const centers = alignPositions(ver);
+        for (let i = 0; i < centers.length; i++) {
+          for (let j = 0; j < centers.length; j++) {
+            const r = centers[i];
+            const c = centers[j];
+            if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 9) || (r >= size - 9 && c <= 8)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                put(r + dr, c + dc, dark);
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          const dark = i % 2 === 0;
+          if (!fixed[6][i]) put(6, i, dark);
+          if (!fixed[i][6]) put(i, 6, dark);
+        }
+
+        put(4 * ver + 9, 8, true);
+
+        for (let i = 0; i < 9; i++) {
+          fixed[8][i] = true;
+          fixed[i][8] = true;
+        }
+        for (let i = 0; i < 8; i++) {
+          fixed[8][size - 1 - i] = true;
+          fixed[size - 1 - i][8] = true;
+        }
+
+        if (ver >= 7) {
+          for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 3; c++) {
+              fixed[r][size - 11 + c] = true;
+              fixed[size - 11 + c][r] = true;
+            }
+          }
+        }
+
+        return { grid, fixed, size };
+      }
+
+      function populateModules(state, codewords, ver) {
+        const { grid, fixed, size } = state;
+        const stream = [];
+        for (let i = 0; i < codewords.length; i++) {
+          for (let b = 7; b >= 0; b--) stream.push((codewords[i] >>> b) & 1);
+        }
+
+        let ptr = 0;
+        let upward = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          const startR = upward ? size - 1 : 0;
+          const endR = upward ? -1 : size;
+          const stepR = upward ? -1 : 1;
+
+          for (let row = startR; row !== endR; row += stepR) {
+            for (let dc = 0; dc <= 1; dc++) {
+              const c = col - dc;
+              if (!fixed[row][c]) {
+                grid[row][c] = ptr < stream.length ? stream[ptr] : 0;
+                ptr++;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!fixed[r][c] && (r + c) % 2 === 0) grid[r][c] ^= 1;
+          }
+        }
+
+        const payload = 0b01000;
+        let rem = payload << 10;
+        const gPoly = 0b10100110111;
+        for (let bit = 14; bit >= 10; bit--) {
+          if ((rem >>> bit) & 1) rem ^= gPoly << (bit - 10);
+        }
+        const fmt = (((payload << 10) | rem) & 0x7fff) ^ 0b101010000010010;
+
+        const tlCoords = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+        ];
+        for (let i = 0; i < 15; i++) {
+          const [r, c] = tlCoords[i];
+          grid[r][c] = (fmt >>> (14 - i)) & 1;
+        }
+        for (let i = 0; i < 7; i++) {
+          grid[size - 1 - i][8] = (fmt >>> (14 - i)) & 1;
+        }
+        for (let i = 7; i < 15; i++) {
+          grid[8][size - 15 + i] = (fmt >>> (14 - i)) & 1;
+        }
+
+        if (ver >= 7) {
+          let vRem = ver << 12;
+          const vPoly = 0b1111100100101;
+          for (let bit = 17; bit >= 12; bit--) {
+            if ((vRem >>> bit) & 1) vRem ^= vPoly << (bit - 12);
+          }
+          const vBits = (ver << 12) | vRem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const r = Math.floor(i / 3);
+            const c = size - 11 + (i % 3);
+            grid[r][c] = bit;
+            grid[c][r] = bit;
+          }
+        }
+      }
+
+      function encode(text) {
+        const bytes = Array.from(new TextEncoder().encode(text));
+        const version = pickVersion(bytes.length);
+        if (!version) throw new Error('Text exceeds QR capacity');
+        const codewords = buildCodewords(bytes, version);
+        const state = initGrid(version);
+        populateModules(state, codewords, version);
+        return { version, size: state.size, matrix: state.grid };
+      }
+
+      function toDataUrl(text, targetPx = 320) {
+        const qr = encode(text);
+        const quiet = 4;
+        const total = qr.size + quiet * 2;
+        const cell = Math.max(4, Math.floor(targetPx / total));
+        const px = total * cell;
+        const c = document.createElement('canvas');
+        c.width = px;
+        c.height = px;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, px, px);
+        ctx.fillStyle = '#090d16';
+        for (let r = 0; r < qr.size; r++) {
+          for (let col = 0; col < qr.size; col++) {
+            if (qr.matrix[r][col] === 1) {
+              ctx.fillRect((col + quiet) * cell, (r + quiet) * cell, cell, cell);
+            }
+          }
+        }
+        return c.toDataURL('image/png');
+      }
+
+      return { encode, toDataUrl };
+    })();
+
+    /**
+     * =========================================================================
+     * 2. PURE-JS QR MATRIX DECODER (OFFLINE IMAGE & CAMERA DECODING)
+     * =========================================================================
+     */
+    const PureQRDecoder = (function () {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+
+      (function initGF() {
+        let v = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = v;
+          LOG[v] = i;
+          v <<= 1;
+          if (v & 0x100) v ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[(LOG[a] + LOG[b]) % 255];
+      }
+
+      function gfDiv(a, b) {
+        if (a === 0) return 0;
+        if (b === 0) return null;
+        return EXP[(LOG[a] - LOG[b] + 255) % 255];
+      }
+
+      function rsSyndromes(msg, nsym) {
+        const syn = new Array(nsym).fill(0);
+        for (let i = 0; i < nsym; i++) {
+          const root = EXP[i];
+          let acc = 0;
+          for (let j = 0; j < msg.length; j++) acc = gfMul(acc, root) ^ msg[j];
+          syn[i] = acc;
+        }
+        return syn;
+      }
+
+      function polyEval(p, x) {
+        let y = 0;
+        for (let i = 0; i < p.length; i++) y = gfMul(y, x) ^ p[i];
+        return y;
+      }
+
+      function rsCorrectBlock(codewords, nsym) {
+        const msg = codewords.slice();
+        const syn = rsSyndromes(msg, nsym);
+        if (syn.every((s) => s === 0)) return msg.slice(0, msg.length - nsym);
+
+        let sigma = [1];
+        let oldSigma = [1];
+        for (let i = 0; i < nsym; i++) {
+          oldSigma.push(0);
+          let delta = syn[i];
+          for (let j = 1; j < sigma.length; j++) {
+            delta ^= gfMul(sigma[sigma.length - 1 - j], syn[i - j]);
+          }
+          if (delta !== 0) {
+            if (oldSigma.length > sigma.length) {
+              const t = oldSigma.map((c) => gfMul(c, delta));
+              oldSigma = sigma.map((c) => gfDiv(c, delta) || 0);
+              sigma = t;
+            }
+            const term = oldSigma.map((c) => gfMul(c, delta));
+            while (sigma.length < term.length) sigma.unshift(0);
+            for (let k = 0; k < term.length; k++) {
+              sigma[sigma.length - term.length + k] ^= term[k];
+            }
+          }
+        }
+
+        const errCount = sigma.length - 1;
+        if (errCount <= 0 || errCount > Math.floor(nsym / 2)) return null;
+
+        const errPos = [];
+        for (let i = 0; i < msg.length; i++) {
+          const invX = EXP[(255 - i) % 255];
+          let val = 0;
+          for (let j = 0; j < sigma.length; j++) {
+            val ^= gfMul(sigma[j], EXP[(LOG[invX] * (sigma.length - 1 - j)) % 255]);
+          }
+          if (val === 0) errPos.push(msg.length - 1 - i);
+        }
+
+        if (errPos.length !== errCount) return null;
+
+        let omega = new Array(nsym).fill(0);
+        for (let i = 0; i < nsym; i++) {
+          let acc = syn[i];
+          for (let j = 1; j < sigma.length && j <= i; j++) {
+            acc ^= gfMul(sigma[sigma.length - 1 - j], syn[i - j]);
+          }
+          omega[nsym - 1 - i] = acc;
+        }
+
+        for (let i = 0; i < errPos.length; i++) {
+          const pos = errPos[i];
+          const xi = EXP[msg.length - 1 - pos];
+          const xiInv = gfDiv(1, xi);
+          let denom = 1;
+          for (let j = 0; j < errPos.length; j++) {
+            if (i !== j) {
+              const xj = EXP[msg.length - 1 - errPos[j]];
+              denom = gfMul(denom, 1 ^ gfMul(xiInv, xj));
+            }
+          }
+          const num = polyEval(omega, xiInv);
+          const mag = gfDiv(num, denom);
+          if (mag === null) return null;
+          msg[pos] ^= mag;
+        }
+
+        const checkSyn = rsSyndromes(msg, nsym);
+        if (!checkSyn.every((s) => s === 0)) return null;
+        return msg.slice(0, msg.length - nsym);
+      }
+
+      const EC_TABLE = {
+        L: {
+          1: [26, 7, 1, 19, 0, 0], 2: [44, 10, 1, 34, 0, 0], 3: [70, 15, 1, 55, 0, 0],
+          4: [100, 20, 1, 80, 0, 0], 5: [134, 26, 1, 108, 0, 0], 6: [172, 18, 2, 68, 0, 0],
+          7: [196, 20, 2, 78, 0, 0], 8: [242, 24, 2, 97, 0, 0], 9: [292, 30, 2, 116, 0, 0],
+          10: [346, 18, 2, 68, 2, 69], 11: [404, 20, 4, 81, 0, 0], 12: [466, 24, 2, 92, 2, 93],
+          13: [532, 26, 4, 107, 0, 0], 14: [581, 30, 3, 115, 1, 116], 15: [655, 22, 5, 87, 1, 88],
+          16: [733, 24, 5, 98, 1, 99], 17: [815, 28, 1, 107, 5, 108], 18: [901, 30, 5, 120, 1, 121],
+          19: [991, 28, 3, 113, 4, 114], 20: [1085, 28, 3, 107, 5, 108], 21: [1156, 28, 4, 116, 4, 117],
+          22: [1258, 28, 2, 111, 7, 112], 23: [1364, 30, 4, 121, 5, 122], 24: [1474, 24, 6, 117, 4, 118],
+          25: [1588, 26, 8, 106, 4, 107],
+        },
+        M: {
+          1: [26, 10, 1, 16, 0, 0], 2: [44, 16, 1, 28, 0, 0], 3: [70, 26, 1, 44, 0, 0],
+          4: [100, 18, 2, 32, 0, 0], 5: [134, 24, 2, 43, 0, 0], 6: [172, 16, 4, 27, 0, 0],
+          7: [196, 18, 4, 31, 0, 0], 8: [242, 22, 2, 38, 2, 39], 9: [292, 22, 3, 36, 2, 37],
+          10: [346, 26, 4, 43, 1, 44], 11: [404, 30, 1, 50, 4, 51], 12: [466, 22, 6, 36, 2, 37],
+          13: [532, 22, 8, 37, 1, 38], 14: [581, 24, 4, 40, 5, 41], 15: [655, 24, 5, 41, 5, 42],
+          16: [733, 28, 7, 45, 3, 46], 17: [815, 28, 10, 46, 1, 47], 18: [901, 26, 9, 43, 4, 44],
+          19: [991, 26, 3, 44, 11, 45], 20: [1085, 26, 3, 41, 13, 42], 21: [1156, 26, 17, 42, 0, 0],
+          22: [1258, 28, 17, 46, 0, 0], 23: [1364, 28, 4, 47, 14, 48], 24: [1474, 28, 6, 45, 14, 46],
+          25: [1588, 28, 8, 47, 13, 48],
+        },
+        Q: {
+          1: [26, 13, 1, 13, 0, 0], 2: [44, 22, 1, 22, 0, 0], 3: [70, 18, 2, 17, 0, 0],
+          4: [100, 26, 2, 24, 0, 0], 5: [134, 18, 2, 15, 2, 16], 6: [172, 24, 4, 19, 0, 0],
+          7: [196, 18, 2, 14, 4, 15], 8: [242, 22, 4, 18, 2, 19], 9: [292, 20, 4, 16, 4, 17],
+          10: [346, 24, 6, 19, 2, 20], 11: [404, 28, 4, 22, 4, 23], 12: [466, 26, 4, 20, 6, 21],
+          13: [532, 24, 8, 20, 4, 21], 14: [581, 20, 11, 16, 5, 17], 15: [655, 30, 5, 24, 7, 25],
+          16: [733, 24, 15, 19, 2, 20], 17: [815, 28, 1, 22, 15, 23], 18: [901, 28, 17, 22, 1, 23],
+          19: [991, 26, 17, 21, 4, 22], 20: [1085, 30, 15, 24, 5, 25], 21: [1156, 28, 17, 22, 3, 23],
+          22: [1258, 28, 7, 24, 16, 25], 23: [1364, 30, 11, 24, 14, 25], 24: [1474, 30, 11, 24, 16, 25],
+          25: [1588, 30, 7, 24, 22, 25],
+        },
+        H: {
+          1: [26, 17, 1, 9, 0, 0], 2: [44, 28, 1, 16, 0, 0], 3: [70, 22, 2, 13, 0, 0],
+          4: [100, 16, 4, 9, 0, 0], 5: [134, 22, 2, 11, 2, 12], 6: [172, 28, 4, 15, 0, 0],
+          7: [196, 26, 4, 13, 1, 14], 8: [242, 26, 4, 14, 2, 15], 9: [292, 24, 3, 12, 4, 13],
+          10: [346, 28, 4, 15, 3, 16], 11: [404, 24, 1, 12, 8, 13], 12: [466, 28, 6, 14, 4, 15],
+          13: [532, 22, 8, 12, 4, 13], 14: [581, 24, 11, 12, 5, 13], 15: [655, 24, 11, 12, 7, 13],
+          16: [733, 30, 16, 15, 0, 0], 17: [815, 24, 18, 12, 2, 13], 18: [901, 28, 10, 15, 10, 16],
+          19: [991, 28, 20, 13, 4, 14], 20: [1085, 28, 18, 15, 4, 16], 21: [1156, 28, 13, 16, 8, 17],
+          22: [1258, 28, 21, 15, 1, 16], 23: [1364, 22, 19, 12, 6, 13], 24: [1474, 22, 17, 12, 10, 13],
+          25: [1588, 26, 19, 14, 10, 15],
+        },
+      };
+
+      const LEVEL_BITS = { 0b01: 'L', 0b00: 'M', 0b11: 'Q', 0b10: 'H' };
+
+      function maskPredicate(maskId, r, c) {
+        switch (maskId) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+          case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          default: return false;
+        }
+      }
+
+      function decodeMatrix(matrix) {
+        const size = matrix.length;
+        const ver = (size - 17) / 4;
+        if (!Number.isInteger(ver) || ver < 1 || ver > 25) return null;
+
+        const tlCoords = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+        ];
+        let rawFmt = 0;
+        for (let i = 0; i < 15; i++) {
+          const [r, c] = tlCoords[i];
+          rawFmt = (rawFmt << 1) | (matrix[r][c] ? 1 : 0);
+        }
+        const unmaskedFmt = (rawFmt ^ 0b101010000010010) & 0x7fff;
+        const fmtPayload = (unmaskedFmt >>> 10) & 0x1f;
+        const levelKey = LEVEL_BITS[(fmtPayload >>> 3) & 0x3] || 'L';
+        const maskId = fmtPayload & 0x7;
+
+        const spec = EC_TABLE[levelKey] && EC_TABLE[levelKey][ver];
+        if (!spec) return null;
+        const [totalCW, ecLen, g1c, g1l, g2c, g2l] = spec;
+
+        const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+        function markFinder(tr, lc) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const rr = tr + dr;
+              const cc = lc + dc;
+              if (rr >= 0 && rr < size && cc >= 0 && cc < size) fixed[rr][cc] = true;
+            }
+          }
+        }
+        markFinder(0, 0);
+        markFinder(0, size - 7);
+        markFinder(size - 7, 0);
+
+        if (ver >= 2) {
+          const first = 6;
+          const last = size - 7;
+          const pts = ver <= 6 ? [first, last] : (() => {
+            const count = Math.floor(ver / 7) + 2;
+            const step = Math.round((last - first) / (count - 1) / 2) * 2;
+            const a = [first];
+            for (let i = 1; i < count - 1; i++) a.push(first + i * step);
+            a.push(last);
+            return a;
+          })();
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = 0; j < pts.length; j++) {
+              const r = pts[i];
+              const c = pts[j];
+              if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 9) || (r >= size - 9 && c <= 8)) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) fixed[r + dr][c + dc] = true;
+              }
+            }
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          fixed[6][i] = true;
+          fixed[i][6] = true;
+        }
+        for (let i = 0; i < 9; i++) {
+          fixed[8][i] = true;
+          fixed[i][8] = true;
+        }
+        for (let i = 0; i < 8; i++) {
+          fixed[8][size - 1 - i] = true;
+          fixed[size - 1 - i][8] = true;
+        }
+        if (ver >= 7) {
+          for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 3; c++) {
+              fixed[r][size - 11 + c] = true;
+              fixed[size - 11 + c][r] = true;
+            }
+          }
+        }
+
+        const bits = [];
+        let upward = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          const startR = upward ? size - 1 : 0;
+          const endR = upward ? -1 : size;
+          const stepR = upward ? -1 : 1;
+
+          for (let row = startR; row !== endR; row += stepR) {
+            for (let dc = 0; dc <= 1; dc++) {
+              const c = col - dc;
+              if (!fixed[row][c]) {
+                let val = matrix[row][c] ? 1 : 0;
+                if (maskPredicate(maskId, row, c)) val ^= 1;
+                bits.push(val);
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        const cw = [];
+        for (let i = 0; i + 7 < bits.length && cw.length < totalCW; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          cw.push(b);
+        }
+        if (cw.length < totalCW) return null;
+
+        const blocks = [];
+        const totalBlocks = g1c + g2c;
+        for (let b = 0; b < totalBlocks; b++) {
+          const dLen = b < g1c ? g1l : g2l;
+          blocks.push({ data: new Array(dLen).fill(0), ec: new Array(ecLen).fill(0) });
+        }
+
+        let ptr = 0;
+        const maxD = Math.max(g1l, g2l);
+        for (let i = 0; i < maxD; i++) {
+          for (let b = 0; b < totalBlocks; b++) {
+            if (i < blocks[b].data.length) blocks[b].data[i] = cw[ptr++];
+          }
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (let b = 0; b < totalBlocks; b++) blocks[b].ec[i] = cw[ptr++];
+        }
+
+        const correctedBytes = [];
+        for (let b = 0; b < totalBlocks; b++) {
+          const fullBlock = blocks[b].data.concat(blocks[b].ec);
+          const corr = rsCorrectBlock(fullBlock, ecLen);
+          if (!corr) return null;
+          correctedBytes.push(...corr);
+        }
+
+        const bitStream = [];
+        for (let i = 0; i < correctedBytes.length; i++) {
+          for (let j = 7; j >= 0; j--) bitStream.push((correctedBytes[i] >>> j) & 1);
+        }
+
+        function readBits(pos, count) {
+          if (pos + count > bitStream.length) return null;
+          let v = 0;
+          for (let i = 0; i < count; i++) v = (v << 1) | bitStream[pos + i];
+          return v;
+        }
+
+        let cursor = 0;
+        const outBytes = [];
+        while (cursor + 4 <= bitStream.length) {
+          const mode = readBits(cursor, 4);
+          if (mode === null || mode === 0) break;
+          cursor += 4;
+
+          if (mode === 0b0100) {
+            const cBits = ver <= 9 ? 8 : 16;
+            const len = readBits(cursor, cBits);
+            if (len === null) break;
+            cursor += cBits;
+            if (cursor + len * 8 > bitStream.length) break;
+            for (let i = 0; i < len; i++) {
+              outBytes.push(readBits(cursor, 8));
+              cursor += 8;
+            }
+          } else {
+            break;
+          }
+        }
+
+        if (outBytes.length === 0) return null;
+        try {
+          return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(outBytes));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function findFinderCenters(gray, w, h) {
+        const candidates = [];
+        const minModule = 2;
+
+        for (let y = 0; y < h; y++) {
+          const runs = [];
+          let cur = gray[y * w] < 128 ? 1 : 0;
+          let start = 0;
+
+          for (let x = 1; x <= w; x++) {
+            const p = x < w ? (gray[y * w + x] < 128 ? 1 : 0) : -1;
+            if (p !== cur) {
+              runs.push({ color: cur, start, end: x, len: x - start });
+              cur = p;
+              start = x;
+            }
+          }
+
+          for (let i = 0; i + 4 < runs.length; i++) {
+            const r0 = runs[i], r1 = runs[i + 1], r2 = runs[i + 2], r3 = runs[i + 3], r4 = runs[i + 4];
+            if (r0.color !== 1 || r1.color !== 0 || r2.color !== 1 || r3.color !== 0 || r4.color !== 1) continue;
+            const unit = (r0.len + r1.len + r2.len + r3.len + r4.len) / 7;
+            if (unit < minModule) continue;
+
+            if (
+              Math.abs(r0.len - unit) <= unit * 0.65 &&
+              Math.abs(r1.len - unit) <= unit * 0.65 &&
+              Math.abs(r2.len - unit * 3) <= unit * 1.4 &&
+              Math.abs(r3.len - unit) <= unit * 0.65 &&
+              Math.abs(r4.len - unit) <= unit * 0.65
+            ) {
+              const cx = (r0.start + r4.end) / 2;
+              const cy = y + 0.5;
+              let top = Math.floor(cy);
+              while (top > 0 && gray[top * w + Math.round(cx)] < 128) top--;
+              let bot = Math.floor(cy);
+              while (bot < h - 1 && gray[bot * w + Math.round(cx)] < 128) bot++;
+              const vSpan = bot - top;
+              if (vSpan >= unit * 4.5 && vSpan <= unit * 9.5) {
+                candidates.push({ x: cx, y: (top + bot) / 2, moduleSize: unit });
+              }
+            }
+          }
+        }
+
+        const merged = [];
+        for (const c of candidates) {
+          let matched = null;
+          for (const m of merged) {
+            if (Math.hypot(c.x - m.x, c.y - m.y) <= Math.max(m.moduleSize * 3.5, 10)) {
+              matched = m;
+              break;
+            }
+          }
+          if (matched) {
+            matched.x = (matched.x * matched.count + c.x) / (matched.count + 1);
+            matched.y = (matched.y * matched.count + c.y) / (matched.count + 1);
+            matched.moduleSize = (matched.moduleSize * matched.count + c.moduleSize) / (matched.count + 1);
+            matched.count++;
+          } else {
+            merged.push({ x: c.x, y: c.y, moduleSize: c.moduleSize, count: 1 });
+          }
+        }
+
+        return merged.sort((a, b) => b.count - a.count).slice(0, 6);
+      }
+
+      function decodeFromCanvas(canvas) {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (!w || !h) return null;
+
+        const ctx = canvas.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+
+        let sum = 0;
+        for (let i = 0, p = 0; i < imgData.length; i += 4, p++) {
+          const g = Math.round(0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2]);
+          gray[p] = g;
+          sum += g;
+        }
+        const mean = sum / gray.length;
+        const thresh = Math.max(60, Math.min(200, mean * 0.85));
+        const bin = new Uint8Array(w * h);
+        for (let i = 0; i < gray.length; i++) bin[i] = gray[i] < thresh ? 1 : 0;
+
+        const centers = findFinderCenters(gray, w, h);
+        if (centers.length < 3) return null;
+
+        for (let i = 0; i < centers.length; i++) {
+          for (let j = i + 1; j < centers.length; j++) {
+            for (let k = j + 1; k < centers.length; k++) {
+              const group = [centers[i], centers[j], centers[k]];
+              const d01 = Math.hypot(group[0].x - group[1].x, group[0].y - group[1].y);
+              const d12 = Math.hypot(group[1].x - group[2].x, group[1].y - group[2].y);
+              const d02 = Math.hypot(group[0].x - group[2].x, group[0].y - group[2].y);
+
+              let tl, tr, bl;
+              if (d02 >= d01 && d02 >= d12) {
+                tl = group[1];
+                const cross = (group[0].x - tl.x) * (group[2].y - tl.y) - (group[0].y - tl.y) * (group[2].x - tl.x);
+                if (cross < 0) { tr = group[0]; bl = group[2]; } else { tr = group[2]; bl = group[0]; }
+              } else if (d01 >= d02 && d01 >= d12) {
+                tl = group[2];
+                const cross = (group[0].x - tl.x) * (group[1].y - tl.y) - (group[0].y - tl.y) * (group[1].x - tl.x);
+                if (cross < 0) { tr = group[0]; bl = group[1]; } else { tr = group[1]; bl = group[0]; }
+              } else {
+                tl = group[0];
+                const cross = (group[1].x - tl.x) * (group[2].y - tl.y) - (group[1].y - tl.y) * (group[2].x - tl.x);
+                if (cross < 0) { tr = group[1]; bl = group[2]; } else { tr = group[2]; bl = group[1]; }
+              }
+
+              const spanX = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+              const spanY = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+              const avgSpan = (spanX + spanY) / 2;
+              const avgMod = (tl.moduleSize + tr.moduleSize + bl.moduleSize) / 3;
+              if (!avgMod || avgSpan < avgMod * 10) continue;
+
+              const estModules = Math.round(avgSpan / avgMod) + 7;
+              const estVer = Math.round((estModules - 17) / 4);
+
+              for (let v = Math.max(1, estVer - 2); v <= Math.min(25, estVer + 2); v++) {
+                const size = v * 4 + 17;
+                const steps = size - 7;
+                const ux = (tr.x - tl.x) / steps;
+                const uy = (tr.y - tl.y) / steps;
+                const vx = (bl.x - tl.x) / steps;
+                const vy = (bl.y - tl.y) / steps;
+
+                const matrix = Array.from({ length: size }, () => new Array(size).fill(0));
+                for (let r = 0; r < size; r++) {
+                  for (let c = 0; c < size; c++) {
+                    const px = Math.round(tl.x + (c - 3) * ux + (r - 3) * vx);
+                    const py = Math.round(tl.y + (c - 3) * uy + (r - 3) * vy);
+                    if (px >= 0 && px < w && py >= 0 && py < h) matrix[r][c] = bin[py * w + px];
+                  }
+                }
+
+                const text = decodeMatrix(matrix);
+                if (text) return text;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      return { decodeFromCanvas };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. PURE-JS BINARY PDF 1.4 BUILDER (A4 PORTRAIT, HIGH-DPI CANVAS PAGES)
+     * =========================================================================
+     */
+    const PurePdfGenerator = (function () {
+      function dataUrlToBytes(dataUrl) {
+        const base64 = dataUrl.split(',')[1];
+        const bin = atob(base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function buildPdfBlobFromCanvases(canvases) {
+        const pageW = 595.28;
+        const pageH = 841.89;
+        const encoder = new TextEncoder();
+
+        const chunks = [];
+        let offset = 0;
+        const offsets = [0];
+
+        function pushBytes(u8) {
+          chunks.push(u8);
+          offset += u8.length;
+        }
+
+        function pushStr(str) {
+          pushBytes(encoder.encode(str));
+        }
+
+        function beginObj(objNum) {
+          offsets[objNum] = offset;
+          pushStr(`${objNum} 0 obj\n`);
+        }
+
+        function endObj() {
+          pushStr(`\nendobj\n`);
+        }
+
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+        const pageCount = canvases.length;
+        const pageObjIds = [];
+        for (let i = 0; i < pageCount; i++) {
+          pageObjIds.push(3 + i * 3);
+        }
+
+        beginObj(1);
+        pushStr('<< /Type /Catalog /Pages 2 0 R >>');
+        endObj();
+
+        beginObj(2);
+        pushStr(`<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageCount} >>`);
+        endObj();
+
+        for (let i = 0; i < pageCount; i++) {
+          const canvas = canvases[i];
+          const jpegUrl = canvas.toDataURL('image/jpeg', 0.94);
+          const jpegBytes = dataUrlToBytes(jpegUrl);
+
+          const pageObjId = 3 + i * 3;
+          const contentObjId = pageObjId + 1;
+          const imgObjId = pageObjId + 2;
+
+          beginObj(pageObjId);
+          pushStr(
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW.toFixed(2)} ${pageH.toFixed(2)}] ` +
+            `/Resources << /XObject << /Im${i} ${imgObjId} 0 R >> >> /Contents ${contentObjId} 0 R >>`
+          );
+          endObj();
+
+          const streamCmd = `q\n${pageW.toFixed(2)} 0 0 ${pageH.toFixed(2)} 0 0 cm\n/Im${i} Do\nQ\n`;
+          beginObj(contentObjId);
+          pushStr(`<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream`);
+          endObj();
+
+          beginObj(imgObjId);
+          pushStr(
+            `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} ` +
+            `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+          );
+          pushBytes(jpegBytes);
+          pushStr('\nendstream');
+          endObj();
+        }
+
+        const xrefStart = offset;
+        const totalObjs = 3 + pageCount * 3;
+        pushStr(`xref\n0 ${totalObjs}\n`);
+        pushStr('0000000000 65535 f \n');
+        for (let id = 1; id < totalObjs; id++) {
+          const offStr = String(offsets[id]).padStart(10, '0');
+          pushStr(`${offStr} 00000 n \n`);
+        }
+
+        pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      return { buildPdfBlobFromCanvases };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. STATE, STORAGE, AUDIO CHIME & NAVIGATION
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'student_meal_taken_records_v3';
+    const WORD_SHEET_KEY = 'student_meal_word_sheet_v3';
+
+    let currentGeneratedText = '';
+    let currentGeneratedStudent = null;
+    let currentScannedInfo = null;
+    let cameraStream = null;
+    let scanFrameId = null;
+    let wordSheetItems = [];
+    let resumeCameraOnClose = false;
+
+    function loadTakenRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveTakenRecords(recordsMap) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(recordsMap));
+      } catch (_) {}
+    }
+
+    function loadWordSheetItems() {
+      try {
+        const raw = localStorage.getItem(WORD_SHEET_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveWordSheetItems() {
+      try {
+        localStorage.setItem(WORD_SHEET_KEY, JSON.stringify(wordSheetItems));
+      } catch (_) {}
+    }
+
+    function makeStudentKey(info) {
+      return [
+        (info.name || '').trim().toLowerCase(),
+        (info.food || '').trim().toLowerCase(),
+        (info.className || '').trim().toLowerCase(),
+        (info.teacher || '').trim().toLowerCase(),
+      ].join('|');
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return '';
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return isoString;
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+    }
+
+    function playScanTone(isTaken) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isTaken ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(isTaken ? 330 : 740, ctx.currentTime);
+        if (!isTaken) {
+          osc.frequency.setValueAtTime(988, ctx.currentTime + 0.08);
+        }
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.23);
+        setTimeout(() => ctx.close().catch(() => {}), 300);
+      } catch (_) {}
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const text = document.getElementById('statusText');
+      banner.className = `banner show ${type}`;
+      text.textContent = message;
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.remove('show');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `view-${tabName}`);
+      });
+
+      if (tabName !== 'scan') {
+        resumeCameraOnClose = false;
+        stopCamera();
+      }
+      if (tabName === 'list') {
+        renderTakenTable();
+      }
+      if (tabName === 'gen') {
+        renderWordSheetPreview();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================================
+     * 5. TAB 1: QR GENERATION (NAME ON TOP + QR BELOW), PNG, WORD SHEET & PDF
+     * =========================================================================
+     */
+    function buildQrPayload(name, food, className, teacher) {
+      const stamp = Date.now().toString(36);
+      return [
+        `နာမည်: ${name}`,
+        `အစားအသောက်: ${food}`,
+        `အတန်း: ${className}`,
+        `အတန်းပိုင်ဆရာမ: ${teacher}`,
+        `ကုဒ်: ${stamp}`,
+      ].join('\n');
+    }
+
+    function getFormValues() {
+      return {
+        name: document.getElementById('inpName').value.trim(),
+        food: document.getElementById('inpFood').value.trim(),
+        className: document.getElementById('inpClass').value.trim(),
+        teacher: document.getElementById('inpTeacher').value.trim(),
+      };
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const clean = String(text || '').trim();
+      if (!clean) return [''];
+      const words = clean.split(/\s+/);
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const testLine = current ? `${current} ${word}` : word;
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          current = testLine;
+        } else {
+          if (current) lines.push(current);
+          if (ctx.measureText(word).width <= maxWidth) {
+            current = word;
+          } else {
+            let chunk = '';
+            for (const ch of word) {
+              const nextChunk = chunk + ch;
+              if (ctx.measureText(nextChunk).width <= maxWidth) {
+                chunk = nextChunk;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            current = chunk;
+          }
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function renderNameAboveQrCanvas(name, payload, targetWidth = 460) {
+      const qr = PureQREncoder.encode(payload);
+      const quiet = 4;
+      const totalModules = qr.size + quiet * 2;
+      const qrSide = Math.floor((targetWidth - 48) / totalModules) * totalModules;
+      const cell = Math.max(4, Math.floor(qrSide / totalModules));
+      const actualQrPx = totalModules * cell;
+
+      const tempC = document.createElement('canvas');
+      tempC.width = targetWidth;
+      tempC.height = 1200;
+      const tCtx = tempC.getContext('2d');
+
+      const padX = 24;
+      const padTop = 24;
+      const padBottom = 26;
+      const fontSize = Math.max(24, Math.round(targetWidth * 0.062));
+      tCtx.font = `bold ${fontSize}px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif`;
+
+      const maxTextW = targetWidth - padX * 2;
+      const lines = wrapCanvasText(tCtx, name, maxTextW);
+      const lineHeight = Math.round(fontSize * 1.35);
+      const nameBlockH = lines.length * lineHeight;
+      const gapAfterName = 14;
+      const totalHeight = padTop + nameBlockH + gapAfterName + actualQrPx + padBottom;
+
+      const outCanvas = document.getElementById('qrCanvas');
+      outCanvas.width = targetWidth;
+      outCanvas.height = totalHeight;
+      const ctx = outCanvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetWidth, totalHeight);
+
+      ctx.fillStyle = '#090d16';
+      ctx.font = `bold ${fontSize}px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, targetWidth / 2, padTop + idx * lineHeight);
+      });
+
+      const qrLeft = Math.floor((targetWidth - actualQrPx) / 2);
+      const qrTop = padTop + nameBlockH + gapAfterName;
+
+      ctx.fillStyle = '#090d16';
+      for (let r = 0; r < qr.size; r++) {
+        for (let c = 0; c < qr.size; c++) {
+          if (qr.matrix[r][c] === 1) {
+            ctx.fillRect(qrLeft + (c + quiet) * cell, qrTop + (r + quiet) * cell, cell, cell);
+          }
+        }
+      }
+
+      const dataUrl = outCanvas.toDataURL('image/png');
+      document.getElementById('qrCardNameTop').textContent = name;
+      document.getElementById('qrImg').src = dataUrl;
+      currentGeneratedText = payload;
+      document.getElementById('qrPreviewBox').classList.add('show');
+      return dataUrl;
+    }
+
+    function generateQrOnly() {
+      const vals = getFormValues();
+      if (!vals.name || !vals.food || !vals.className || !vals.teacher) {
+        showBanner('အချက်အလက် အားလုံး ပြည့်စုံအောင် ဖြည့်ပါ။', 'error');
+        return false;
+      }
+
+      try {
+        const payload = buildQrPayload(vals.name, vals.food, vals.className, vals.teacher);
+        const cardDataUrl = renderNameAboveQrCanvas(vals.name, payload, 460);
+        currentGeneratedStudent = {
+          ...vals,
+          payload,
+          cardDataUrl,
+          qrOnlyDataUrl: PureQREncoder.toDataUrl(payload, 360),
+        };
+        showBanner('QR Code ထုတ်ပြီးပါပြီ။', 'success');
+        return true;
+      } catch (_) {
+        showBanner('QR Code ထုတ်၍ မရပါ။', 'error');
+        return false;
+      }
+    }
+
+    function handleGenerateSubmit(event) {
+      event.preventDefault();
+      generateQrOnly();
+    }
+
+    function resetGenForm() {
+      document.getElementById('qrForm').reset();
+      document.getElementById('qrPreviewBox').classList.remove('show');
+      document.getElementById('qrCardNameTop').textContent = '';
+      currentGeneratedText = '';
+      currentGeneratedStudent = null;
+      hideBanner();
+    }
+
+    function canvasToBlobAsync(canvas) {
+      return new Promise((resolve) => {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              resolve(blob);
+            } else {
+              resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+            }
+          }, 'image/png');
+        } else {
+          resolve(dataUrlToBlob(canvas.toDataURL('image/png')));
+        }
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const bin = atob(parts[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: 'image/png' });
+    }
+
+    async function shareOrDownloadFile(blob, fileName, successMsg) {
+      try {
+        const fileObj = new File([blob], fileName, { type: blob.type });
+        if (
+          typeof navigator !== 'undefined' &&
+          typeof navigator.share === 'function' &&
+          typeof navigator.canShare === 'function' &&
+          navigator.canShare({ files: [fileObj] })
+        ) {
+          try {
+            await navigator.share({ files: [fileObj], title: fileName });
+            showBanner(successMsg, 'success');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+      } catch (_) {}
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+      showBanner(successMsg, 'success');
+    }
+
+    async function exportCurrentQrPng() {
+      if (!currentGeneratedStudent && !generateQrOnly()) return;
+      const canvas = document.getElementById('qrCanvas');
+      const name = (currentGeneratedStudent && currentGeneratedStudent.name) || 'Student';
+      const safeName = `${name}_QR`.replace(/[^\w\u1000-\u109F-]+/g, '_') || 'QR_Code';
+      const blob = await canvasToBlobAsync(canvas);
+      await shareOrDownloadFile(blob, `${safeName}.png`, `${safeName}.png သိမ်းဆည်းပြီးပါပြီ။`);
+    }
+
+    async function inspectGeneratedQr() {
+      if (!currentGeneratedStudent && !generateQrOnly()) return;
+      const qrOnlyUrl = currentGeneratedStudent.qrOnlyDataUrl || PureQREncoder.toDataUrl(currentGeneratedStudent.payload, 360);
+      const img = await loadImageElement(qrOnlyUrl);
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = img.naturalWidth;
+      tempCanvas.height = img.naturalHeight;
+      tempCanvas.getContext('2d').drawImage(img, 0, 0);
+
+      const decoded = await decodeCanvasQr(tempCanvas);
+      switchTab('scan');
+      processDecodedText(decoded || currentGeneratedStudent.payload, false);
+    }
+
+    function addCurrentOrFormToWordSheet() {
+      const vals = getFormValues();
+      let entry = null;
+
+      if (vals.name && vals.food && vals.className && vals.teacher) {
+        const payload = buildQrPayload(vals.name, vals.food, vals.className, vals.teacher);
+        const cardDataUrl = renderNameAboveQrCanvas(vals.name, payload, 460);
+        const qrOnlyDataUrl = PureQREncoder.toDataUrl(payload, 360);
+        currentGeneratedStudent = { ...vals, payload, cardDataUrl, qrOnlyDataUrl };
+        entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: vals.name,
+          qrOnlyDataUrl,
+        };
+      } else if (currentGeneratedStudent) {
+        entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: currentGeneratedStudent.name,
+          qrOnlyDataUrl: currentGeneratedStudent.qrOnlyDataUrl || PureQREncoder.toDataUrl(currentGeneratedStudent.payload, 360),
+        };
+      } else {
+        showBanner('နာမည်၊ အစားအသောက်၊ အတန်း၊ အတန်းပိုင်ဆရာမ ဖြည့်ပါ။', 'error');
+        return;
+      }
+
+      wordSheetItems.push(entry);
+      saveWordSheetItems();
+      renderWordSheetPreview();
+      showBanner(`${entry.name} ကို Word Sheet ထဲ ထည့်ပြီးပါပြီ။`, 'success');
+    }
+
+    function removeWordSheetItem(id) {
+      wordSheetItems = wordSheetItems.filter((it) => it.id !== id);
+      saveWordSheetItems();
+      renderWordSheetPreview();
+      showBanner('ဖယ်ရှားပြီးပါပြီ။', 'info');
+    }
+
+    function clearWordSheetItems() {
+      if (wordSheetItems.length === 0) return;
+      wordSheetItems = [];
+      saveWordSheetItems();
+      renderWordSheetPreview();
+      showBanner('Word Sheet ရှင်းလင်းပြီးပါပြီ။', 'info');
+    }
+
+    function renderWordSheetPreview() {
+      const count = wordSheetItems.length;
+      const badge = document.getElementById('sheetCountBadge');
+      const grid = document.getElementById('sheetPreviewGrid');
+      const emptyMsg = document.getElementById('emptySheetMsg');
+      const cols = parseInt(document.getElementById('sheetColsSelect').value, 10) || 3;
+
+      badge.textContent = `${count} ကွက်`;
+      badge.className = count > 0 ? 'status-badge online' : 'status-badge';
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+      if (count === 0) {
+        grid.innerHTML = '';
+        emptyMsg.style.display = 'block';
+        return;
+      }
+
+      emptyMsg.style.display = 'none';
+      grid.innerHTML = wordSheetItems
+        .map(
+          (item) => `
+          <div class="sheet-box-card">
+            <div class="sheet-box-top">
+              <div class="sheet-box-name">${escapeHtml(item.name)}</div>
+              <button type="button" class="sheet-remove-btn" onclick="removeWordSheetItem('${escapeHtml(item.id)}')">✕</button>
+            </div>
+            <img class="sheet-box-qr" src="${item.qrOnlyDataUrl}" alt="${escapeHtml(item.name)}" />
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function getItemsForWordSheet() {
+      if (wordSheetItems.length > 0) {
+        return wordSheetItems.slice();
+      }
+      const vals = getFormValues();
+      if (vals.name && vals.food && vals.className && vals.teacher) {
+        const payload = buildQrPayload(vals.name, vals.food, vals.className, vals.teacher);
+        return [{ id: 'single', name: vals.name, qrOnlyDataUrl: PureQREncoder.toDataUrl(payload, 360) }];
+      }
+      if (currentGeneratedStudent) {
+        return [
+          {
+            id: 'single',
+            name: currentGeneratedStudent.name,
+            qrOnlyDataUrl: currentGeneratedStudent.qrOnlyDataUrl || PureQREncoder.toDataUrl(currentGeneratedStudent.payload, 360),
+          },
+        ];
+      }
+      return [];
+    }
+
+    async function exportWordSheetDoc() {
+      const itemsToExport = getItemsForWordSheet();
+      if (itemsToExport.length === 0) {
+        showBanner('Word Sheet ထုတ်ရန် QR ထည့်ပါ။', 'error');
+        return;
+      }
+
+      const cols = parseInt(document.getElementById('sheetColsSelect').value, 10) || 3;
+      const cellWidthPct = cols === 3 ? '33.33%' : '50%';
+      const qrSizePx = cols === 3 ? 132 : 176;
+
+      const rows = [];
+      for (let i = 0; i < itemsToExport.length; i += cols) {
+        const slice = itemsToExport.slice(i, i + cols);
+        const cellsHtml = [];
+
+        for (let c = 0; c < cols; c++) {
+          const item = slice[c];
+          if (item) {
+            cellsHtml.push(`
+              <td width="${cellWidthPct}" valign="middle" align="center" style="width:${cellWidthPct};border:1.5pt solid #111827;padding:10pt;vertical-align:middle;text-align:center;background:#ffffff;">
+                <div style="font-family:'Pyidaungsu','Noto Sans Myanmar','Myanmar Text',sans-serif;font-size:12pt;font-weight:bold;color:#090d16;margin-bottom:6pt;text-align:center;">${escapeHtml(item.name)}</div>
+                <img src="${item.qrOnlyDataUrl}" width="${qrSizePx}" height="${qrSizePx}" alt="${escapeHtml(item.name)}" style="width:${qrSizePx}px;height:${qrSizePx}px;display:inline-block;margin:0 auto;" />
+              </td>
+            `);
+          } else {
+            cellsHtml.push(`
+              <td width="${cellWidthPct}" valign="middle" align="center" style="width:${cellWidthPct};border:1pt dashed #cbd5e1;padding:10pt;background:#ffffff;">&nbsp;</td>
+            `);
+          }
+        }
+
+        rows.push(`<tr>${cellsHtml.join('')}</tr>`);
+      }
+
+      const wordHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 12mm;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              background: #ffffff;
+              font-family: "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+            }
+            table.qr-sheet-table {
+              width: 100%;
+              border-collapse: separate;
+              border-spacing: 8pt;
+            }
+          </style>
+        </head>
+        <body>
+          <table class="qr-sheet-table" width="100%" cellspacing="8" cellpadding="0">
+            ${rows.join('')}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const fileName = `QR_Word_Sheet_${dateStr}.doc`;
+      const blob = new Blob(['\uFEFF' + wordHtml], {
+        type: 'application/msword;charset=utf-8',
+      });
+
+      await shareOrDownloadFile(blob, fileName, `${fileName} ထုတ်ပြီးပါပြီ။`);
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function exportWordSheetPdf() {
+      const itemsToExport = getItemsForWordSheet();
+      if (itemsToExport.length === 0) {
+        showBanner('Word Sheet PDF ထုတ်ရန် QR ထည့်ပါ။', 'error');
+        return;
+      }
+
+      try {
+        const cols = parseInt(document.getElementById('sheetColsSelect').value, 10) || 3;
+        const pageW = 1240;
+        const pageH = 1754;
+        const margin = 56;
+        const gap = 20;
+        const rowsPerPage = cols === 3 ? 5 : 4;
+        const cellW = Math.floor((pageW - margin * 2 - gap * (cols - 1)) / cols);
+        const cellH = Math.floor((pageH - margin * 2 - gap * (rowsPerPage - 1)) / rowsPerPage);
+
+        const loadedImgs = await Promise.all(itemsToExport.map((it) => loadImageElement(it.qrOnlyDataUrl)));
+        const itemsPerPage = cols * rowsPerPage;
+        const totalPages = Math.ceil(itemsToExport.length / itemsPerPage);
+        const canvases = [];
+
+        for (let p = 0; p < totalPages; p++) {
+          const canvas = document.createElement('canvas');
+          canvas.width = pageW;
+          canvas.height = pageH;
+          const ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          const startIdx = p * itemsPerPage;
+          const endIdx = Math.min(itemsToExport.length, startIdx + itemsPerPage);
+
+          for (let idx = startIdx; idx < endIdx; idx++) {
+            const localIdx = idx - startIdx;
+            const r = Math.floor(localIdx / cols);
+            const c = localIdx % cols;
+            const x = margin + c * (cellW + gap);
+            const y = margin + r * (cellH + gap);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.strokeStyle = '#111827';
+            ctx.lineWidth = 3.5;
+            ctx.strokeRect(x, y, cellW, cellH);
+
+            const fontSize = cols === 3 ? 24 : 28;
+            ctx.fillStyle = '#090d16';
+            ctx.font = `bold ${fontSize}px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const nameLines = wrapCanvasText(ctx, itemsToExport[idx].name, cellW - 24);
+            const lineH = Math.round(fontSize * 1.25);
+            const topPad = 14;
+            nameLines.slice(0, 2).forEach((ln, lIdx) => {
+              ctx.fillText(ln, x + cellW / 2, y + topPad + lIdx * lineH);
+            });
+
+            const textAreaH = topPad + Math.min(nameLines.length, 2) * lineH + 10;
+            const availQrH = cellH - textAreaH - 14;
+            const availQrW = cellW - 28;
+            const qrSize = Math.max(80, Math.min(availQrW, availQrH));
+            const qrX = x + Math.floor((cellW - qrSize) / 2);
+            const qrY = y + textAreaH + Math.floor((availQrH - qrSize) / 2);
+
+            ctx.drawImage(loadedImgs[idx], qrX, qrY, qrSize, qrSize);
+          }
+
+          canvases.push(canvas);
+        }
+
+        const pdfBlob = PurePdfGenerator.buildPdfBlobFromCanvases(canvases);
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const fileName = `QR_Word_Sheet_${dateStr}.pdf`;
+        await shareOrDownloadFile(pdfBlob, fileName, `${fileName} သိမ်းဆည်းပြီးပါပြီ။`);
+      } catch (_) {
+        showBanner('Word Sheet PDF ထုတ်၍ မရပါ။', 'error');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. TAB 2: CAMERA & GALLERY QR SCANNER + LARGE RESULT SCREEN
+     * =========================================================================
+     */
+    async function decodeCanvasQr(canvas) {
+      if ('BarcodeDetector' in window) {
+        try {
+          const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+          const results = await detector.detect(canvas);
+          if (results && results.length > 0 && results[0].rawValue) {
+            return results[0].rawValue;
+          }
+        } catch (_) {}
+      }
+      return PureQRDecoder.decodeFromCanvas(canvas);
+    }
+
+    function setCameraState(isOpen) {
+      const badge = document.getElementById('camBadge');
+      const btnStart = document.getElementById('btnCamStart');
+      const btnStop = document.getElementById('btnCamStop');
+      const video = document.getElementById('cameraVideo');
+      const icon = document.getElementById('camPlaceholderIcon');
+      const reticle = document.getElementById('scanReticle');
+
+      if (isOpen) {
+        badge.textContent = 'ကင်မရာ ဖွင့်ထားသည်';
+        badge.classList.add('online');
+        btnStart.disabled = true;
+        btnStop.disabled = false;
+        video.classList.add('active');
+        reticle.classList.add('active');
+        icon.style.display = 'none';
+      } else {
+        badge.textContent = 'ကင်မရာ ပိတ်ထားသည်';
+        badge.classList.remove('online');
+        btnStart.disabled = false;
+        btnStop.disabled = true;
+        video.classList.remove('active');
+        reticle.classList.remove('active');
+        icon.style.display = 'block';
+      }
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner('ကင်မရာ ခွင့်ပြုချက် မရပါ။ ဓာတ်ပုံရွေးဖတ်မည် ကို သုံးပါ။', 'error');
+        return;
+      }
+
+      stopCamera();
+
+      try {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+          });
+        } catch (_) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
+        const video = document.getElementById('cameraVideo');
+        video.srcObject = cameraStream;
+        await video.play();
+        setCameraState(true);
+        scanFrameId = requestAnimationFrame(scanVideoLoop);
+      } catch (_) {
+        setCameraState(false);
+        showBanner('ကင်မရာ ခွင့်ပြုချက် မရပါ။ ဓာတ်ပုံရွေးဖတ်မည် ကို သုံးပါ။', 'error');
+      }
+    }
+
+    async function scanVideoLoop() {
+      if (!cameraStream) return;
+      const video = document.getElementById('cameraVideo');
+      const canvas = document.getElementById('decodeCanvas');
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const decoded = await decodeCanvasQr(canvas);
+        if (decoded) {
+          stopCamera();
+          processDecodedText(decoded, true);
+          return;
+        }
+      }
+      scanFrameId = requestAnimationFrame(scanVideoLoop);
+    }
+
+    function stopCamera() {
+      if (scanFrameId) {
+        cancelAnimationFrame(scanFrameId);
+        scanFrameId = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById('cameraVideo');
+      if (video) video.srcObject = null;
+      setCameraState(false);
+    }
+
+    function handleImageFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.getElementById('decodeCanvas');
+          const ctx = canvas.getContext('2d');
+          const maxDim = 1500;
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const decoded = await decodeCanvasQr(canvas);
+          if (decoded) {
+            processDecodedText(decoded, false);
+          } else {
+            showBanner('ပုံထဲတွင် QR Code ရှာမတွေ့ပါ။', 'error');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function parseQrPayload(rawText) {
+      const info = { name: '-', food: '-', className: '-', teacher: '-' };
+      const lines = (rawText || '').trim().split(/\r?\n/);
+
+      for (const line of lines) {
+        const idx = line.indexOf(':');
+        if (idx === -1) continue;
+        const label = line.slice(0, idx).trim();
+        const val = line.slice(idx + 1).trim();
+        if (!val) continue;
+
+        if (label.includes('နာမည်')) info.name = val;
+        else if (label.includes('အစားအသောက်') || label.includes('အစာအသောက်')) info.food = val;
+        else if (label.includes('အတန်းပိုင်') || label.includes('ဆရာမ')) info.teacher = val;
+        else if (label.includes('အတန်း')) info.className = val;
+      }
+      return info;
+    }
+
+    function processDecodedText(rawText, fromLiveCamera = false) {
+      const info = parseQrPayload(rawText);
+      if (info.name === '-' && info.food === '-') {
+        showBanner('QR အချက်အလက် ဖတ်၍ မရပါ။', 'error');
+        return;
+      }
+
+      currentScannedInfo = info;
+      resumeCameraOnClose = Boolean(fromLiveCamera);
+
+      document.getElementById('bigOutName').textContent = info.name;
+      document.getElementById('bigOutFood').textContent = info.food;
+      document.getElementById('bigOutClass').textContent = info.className;
+      document.getElementById('bigOutTeacher').textContent = info.teacher;
+
+      document.getElementById('inlineScanName').textContent = info.name;
+      document.getElementById('inlineScanMeta').textContent = `${info.food} • ${info.className} • ${info.teacher}`;
+      document.getElementById('inlineLastScan').classList.add('show');
+
+      const records = loadTakenRecords();
+      const existing = records[makeStudentKey(info)];
+      playScanTone(Boolean(existing));
+
+      refreshScannedStatusUI();
+      openBigResultScreen();
+    }
+
+    function openBigResultScreen() {
+      if (!currentScannedInfo) return;
+      refreshScannedStatusUI();
+      document.getElementById('bigResultBackdrop').classList.add('show');
+    }
+
+    function closeBigResultScreen(shouldContinueScan = false) {
+      document.getElementById('bigResultBackdrop').classList.remove('show');
+      const shouldResume = shouldContinueScan && resumeCameraOnClose;
+      resumeCameraOnClose = false;
+      if (shouldResume) {
+        startCamera();
+      }
+    }
+
+    function refreshScannedStatusUI() {
+      if (!currentScannedInfo) return;
+      const records = loadTakenRecords();
+      const key = makeStudentKey(currentScannedInfo);
+      const existing = records[key];
+
+      const banner = document.getElementById('bigStatusBanner');
+      const mainText = document.getElementById('bigStatusMain');
+      const subText = document.getElementById('bigStatusSub');
+      const btnRecord = document.getElementById('bigBtnRecord');
+
+      if (existing) {
+        banner.className = 'big-status-banner taken';
+        mainText.textContent = 'ယူပြီးသား';
+        subText.textContent = formatTimestamp(existing.takenAt);
+        btnRecord.disabled = true;
+        btnRecord.textContent = 'ယူပြီးသား';
+        showBanner(`${currentScannedInfo.name} - ယူပြီးသား (${formatTimestamp(existing.takenAt)})`, 'error');
+      } else {
+        banner.className = 'big-status-banner ready';
+        mainText.textContent = 'မယူရသေး';
+        subText.textContent = currentScannedInfo.food;
+        btnRecord.disabled = false;
+        btnRecord.textContent = 'ယူပြီးသား မှတ်တမ်းတင်မည်';
+        showBanner(`${currentScannedInfo.name} - မယူရသေး`, 'success');
+      }
+    }
+
+    function recordCurrentPickup() {
+      if (!currentScannedInfo) return;
+      const records = loadTakenRecords();
+      const key = makeStudentKey(currentScannedInfo);
+
+      if (records[key]) {
+        refreshScannedStatusUI();
+        return;
+      }
+
+      records[key] = {
+        key,
+        name: currentScannedInfo.name,
+        food: currentScannedInfo.food,
+        className: currentScannedInfo.className,
+        teacher: currentScannedInfo.teacher,
+        takenAt: new Date().toISOString(),
+      };
+
+      saveTakenRecords(records);
+      updateCountBadges();
+      playScanTone(false);
+      refreshScannedStatusUI();
+      showBanner(`${currentScannedInfo.name} (${currentScannedInfo.food}) ယူပြီးသား မှတ်တမ်းတင်ပြီးပါပြီ။`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * 7. TAB 3: TAKEN RECORDS LIST & EXCEL / CSV / PDF EXPORT
+     * =========================================================================
+     */
+    function getSortedTakenList() {
+      const map = loadTakenRecords();
+      return Object.values(map).sort((a, b) => {
+        return new Date(b.takenAt).getTime() - new Date(a.takenAt).getTime();
+      });
+    }
+
+    function updateCountBadges() {
+      const count = getSortedTakenList().length;
+      document.getElementById('takenCountPill').textContent = String(count);
+      document.getElementById('totalListBadge').textContent = `${count} ဦး`;
+    }
+
+    function renderTakenTable() {
+      updateCountBadges();
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const all = getSortedTakenList();
+
+      const filtered = query
+        ? all.filter((item) =>
+            item.name.toLowerCase().includes(query) ||
+            item.className.toLowerCase().includes(query) ||
+            item.food.toLowerCase().includes(query) ||
+            item.teacher.toLowerCase().includes(query)
+          )
+        : all;
+
+      const tbody = document.getElementById('recordsTbody');
+      const emptyMsg = document.getElementById('emptyListMsg');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyMsg.style.display = 'block';
+        return;
+      }
+
+      emptyMsg.style.display = 'none';
+      tbody.innerHTML = filtered
+        .map((item, idx) => {
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td style="font-weight: 700;">${escapeHtml(item.name)}</td>
+              <td><span class="food-tag">${escapeHtml(item.food)}</span></td>
+              <td>${escapeHtml(item.className)}</td>
+              <td>${escapeHtml(item.teacher)}</td>
+              <td style="white-space: nowrap; color: #94a3b8;">${escapeHtml(formatTimestamp(item.takenAt))}</td>
+              <td>
+                <button type="button" class="del-row-btn" onclick="deleteSingleRecord('${escapeHtml(item.key)}')">ဖျက်</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function deleteSingleRecord(key) {
+      const map = loadTakenRecords();
+      if (map[key]) {
+        delete map[key];
+        saveTakenRecords(map);
+        renderTakenTable();
+        if (currentScannedInfo && makeStudentKey(currentScannedInfo) === key) {
+          refreshScannedStatusUI();
+        }
+        showBanner('မှတ်တမ်း ဖျက်ပြီးပါပြီ။', 'info');
+      }
+    }
+
+    function openClearModal() {
+      if (getSortedTakenList().length === 0) {
+        showBanner('ဖျက်ရန် စာရင်း မရှိသေးပါ။', 'info');
+        return;
+      }
+      document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeClearModal() {
+      document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    function confirmClearAll() {
+      localStorage.removeItem(STORAGE_KEY);
+      closeClearModal();
+      renderTakenTable();
+      if (currentScannedInfo) {
+        refreshScannedStatusUI();
+      }
+      showBanner('ယူပြီးသား စာရင်းအားလုံး ရှင်းလင်းပြီးပါပြီ။', 'info');
+    }
+
+    function getExportFileName(ext) {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      return `Meal_Taken_List_${dateStr}.${ext}`;
+    }
+
+    async function exportRecordsExcel() {
+      const list = getSortedTakenList();
+      if (list.length === 0) {
+        showBanner('Excel ထုတ်ရန် စာရင်း မရှိသေးပါ။', 'error');
+        return;
+      }
+
+      const rowsHtml = list
+        .map((item, idx) => {
+          return `
+            <tr>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;text-align:center;">${idx + 1}</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;">${escapeHtml(item.name)}</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;">${escapeHtml(item.food)}</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;">${escapeHtml(item.className)}</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;">${escapeHtml(item.teacher)}</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;color:#047857;font-weight:bold;">ယူပြီးသား</td>
+              <td style="border:1px solid #94a3b8;padding:6px 10px;mso-number-format:'\\@';">${escapeHtml(formatTimestamp(item.takenAt))}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const excelDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+          <style>
+            body, table, th, td {
+              font-family: "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+              font-size: 11pt;
+            }
+            th {
+              background-color: #1e293b;
+              color: #ffffff;
+              font-weight: bold;
+              border: 1px solid #64748b;
+              padding: 8px 10px;
+            }
+          </style>
+        </head>
+        <body>
+          <table>
+            <thead>
+              <tr>
+                <th>စဉ်</th>
+                <th>နာမည်</th>
+                <th>အစားအသောက်</th>
+                <th>အတန်း</th>
+                <th>အတန်းပိုင်ဆရာမ</th>
+                <th>အခြေအနေ</th>
+                <th>ယူသည့်အချိန်</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\uFEFF' + excelDoc], {
+        type: 'application/vnd.ms-excel;charset=utf-8',
+      });
+      const fileName = getExportFileName('xls');
+      await shareOrDownloadFile(blob, fileName, `${fileName} ထုတ်ပြီးပါပြီ။`);
+    }
+
+    async function exportRecordsPdf() {
+      const list = getSortedTakenList();
+      if (list.length === 0) {
+        showBanner('PDF ထုတ်ရန် စာရင်း မရှိသေးပါ။', 'error');
+        return;
+      }
+
+      try {
+        const pageW = 1240;
+        const pageH = 1754;
+        const margin = 54;
+        const tableW = pageW - margin * 2;
+        const headerH = 54;
+        const rowH = 52;
+
+        const colWidths = [64, 240, 200, 148, 250, 230];
+        const colHeaders = ['စဉ်', 'နာမည်', 'အစားအသောက်', 'အတန်း', 'အတန်းပိုင်ဆရာမ', 'ယူသည့်အချိန်'];
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+        const firstPageTop = 165;
+        const nextPageTop = 80;
+        const bottomLimit = pageH - 70;
+
+        const firstPageRows = Math.floor((bottomLimit - firstPageTop - headerH) / rowH);
+        const nextPageRows = Math.floor((bottomLimit - nextPageTop - headerH) / rowH);
+
+        const pagesData = [];
+        let cursor = 0;
+        pagesData.push(list.slice(0, firstPageRows));
+        cursor += firstPageRows;
+        while (cursor < list.length) {
+          pagesData.push(list.slice(cursor, cursor + nextPageRows));
+          cursor += nextPageRows;
+        }
+
+        const canvases = pagesData.map((pageRows, pageIdx) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = pageW;
+          canvas.height = pageH;
+          const ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          let y = pageIdx === 0 ? margin : nextPageTop;
+
+          if (pageIdx === 0) {
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.font = 'bold 30px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif';
+            ctx.fillText('ကျောင်းသား အစားအသောက် ယူပြီးစာရင်း', margin, y + 32);
+
+            ctx.font = '20px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText(`ရက်စွဲ: ${dateStr}   |   စုစုပေါင်း: ${list.length} ဦး`, margin, y + 68);
+            y = firstPageTop;
+          }
+
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(margin, y, tableW, headerH);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(margin, y, tableW, headerH);
+
+          let x = margin;
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = 'bold 19px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif';
+          for (let c = 0; c < colHeaders.length; c++) {
+            if (c > 0) {
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(x, y + headerH);
+              ctx.stroke();
+            }
+            ctx.textAlign = c === 0 ? 'center' : 'left';
+            const tx = c === 0 ? x + colWidths[c] / 2 : x + 12;
+            ctx.fillText(colHeaders[c], tx, y + 34, colWidths[c] - 20);
+            x += colWidths[c];
+          }
+
+          y += headerH;
+
+          const startNumber = pageIdx === 0 ? 1 : firstPageRows + (pageIdx - 1) * nextPageRows + 1;
+          pageRows.forEach((item, rIdx) => {
+            ctx.fillStyle = rIdx % 2 === 1 ? '#f8fafc' : '#ffffff';
+            ctx.fillRect(margin, y, tableW, rowH);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(margin, y, tableW, rowH);
+
+            const rowVals = [
+              String(startNumber + rIdx),
+              item.name,
+              item.food,
+              item.className,
+              item.teacher,
+              formatTimestamp(item.takenAt),
+            ];
+
+            let cx = margin;
+            ctx.font = '18px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif';
+            for (let c = 0; c < rowVals.length; c++) {
+              if (c > 0) {
+                ctx.beginPath();
+                ctx.moveTo(cx, y);
+                ctx.lineTo(cx, y + rowH);
+                ctx.stroke();
+              }
+              ctx.fillStyle = c === 2 ? '#b45309' : '#0f172a';
+              ctx.textAlign = c === 0 ? 'center' : 'left';
+              const tx = c === 0 ? cx + colWidths[c] / 2 : cx + 12;
+              ctx.fillText(rowVals[c], tx, y + 33, colWidths[c] - 20);
+              cx += colWidths[c];
+            }
+
+            y += rowH;
+          });
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '16px "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${pageIdx + 1} / ${pagesData.length}`, pageW - margin, pageH - 28);
+
+          return canvas;
+        });
+
+        const pdfBlob = PurePdfGenerator.buildPdfBlobFromCanvases(canvases);
+        const fileName = getExportFileName('pdf');
+        await shareOrDownloadFile(pdfBlob, fileName, `${fileName} သိမ်းဆည်းပြီးပါပြီ။`);
+      } catch (_) {
+        showBanner('Excel စာရင်း PDF ထုတ်၍ မရပါ။', 'error');
+      }
+    }
+
+    async function exportRecordsCsv() {
+      const list = getSortedTakenList();
+      if (list.length === 0) {
+        showBanner('CSV ထုတ်ရန် စာရင်း မရှိသေးပါ။', 'error');
+        return;
+      }
+
+      const csvEscape = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+      const headers = ['စဉ်', 'နာမည်', 'အစားအသောက်', 'အတန်း', 'အတန်းပိုင်ဆရာမ', 'အခြေအနေ', 'ယူသည့်အချိန်'];
+      const lines = [headers.map(csvEscape).join(',')];
+
+      list.forEach((item, idx) => {
+        lines.push(
+          [
+            idx + 1,
+            item.name,
+            item.food,
+            item.className,
+            item.teacher,
+            'ယူပြီးသား',
+            formatTimestamp(item.takenAt),
+          ]
+            .map(csvEscape)
+            .join(',')
+        );
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
+        type: 'text/csv;charset=utf-8',
+      });
+      const fileName = getExportFileName('csv');
+      await shareOrDownloadFile(blob, fileName, `${fileName} ထုတ်ပြီးပါပြီ။`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      wordSheetItems = loadWordSheetItems();
+      renderWordSheetPreview();
+      updateCountBadges();
+      renderTakenTable();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      stopCamera();
+    });
+  </script>
+</body>
+</html>
